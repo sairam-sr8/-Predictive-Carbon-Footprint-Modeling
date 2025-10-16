@@ -94,7 +94,10 @@ carbon-budget-controller/
 │   ├── budget.csv
 │   ├── sustainability_report_1.txt
 │   ├── sustainability_report_2.txt
-│   └── sustainability_report_3.txt
+│   ├── sustainability_report_3.txt
+│   ├── comprehensive_sustainability_report.txt
+│   ├── energy_efficiency_initiatives.txt
+│   └── transportation_sustainability.txt
 └── README.md            # This file
 ```
 
@@ -109,13 +112,18 @@ carbon-budget-controller/
 6. **Export Reports**: Download CSV data or generate PDF reports
 
 ### 🤖 AI-Enhanced Usage
-1. **Upload Sustainability Documents**: Add PDF/TXT files for AI analysis
+1. **Upload Sustainability Documents**: Add TXT files for AI analysis (use sample files in `sample_data/`)
 2. **AI Smart Reports**: Get auto-generated executive summaries
 3. **Document Analysis**: Extract entities and topics from reports
 4. **Enhanced Recommendations**: Get AI-powered action suggestions
 5. **Document Search**: Find similar sustainability initiatives
 6. **Industry Benchmarking**: Compare with AI-analyzed industry standards
 7. **Sentiment Analysis**: Understand recommendation effectiveness
+
+**Sample Sustainability Documents to Test:**
+- `comprehensive_sustainability_report.txt` - Full sustainability report with multiple topics
+- `energy_efficiency_initiatives.txt` - Focused energy management document
+- `transportation_sustainability.txt` - Transportation and fleet optimization report
 
 ## Technical Details
 
