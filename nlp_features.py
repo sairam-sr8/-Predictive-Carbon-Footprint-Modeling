@@ -142,9 +142,13 @@ class DocumentAnalyzer:
         try:
             tfidf_matrix = vectorizer.fit_transform(processed_docs)
             
+            # Check if we have enough features
+            if tfidf_matrix.shape[1] < num_topics:
+                return self._simple_topic_extraction(documents)
+            
             # Train LDA model
             lda_model = LatentDirichletAllocation(
-                n_components=num_topics,
+                n_components=min(num_topics, tfidf_matrix.shape[1] - 1),
                 random_state=42,
                 max_iter=10
             )
@@ -318,7 +322,13 @@ class DocumentSearch:
     """Search through sustainability documents using vector space model."""
     
     def __init__(self):
-        self.vectorizer = TfidfVectorizer(max_features=1000, stop_words='english')
+        self.vectorizer = TfidfVectorizer(
+            max_features=1000, 
+            stop_words='english',
+            min_df=1,
+            max_df=0.95,
+            ngram_range=(1, 2)
+        )
         self.documents = []
         self.document_matrix = None
         
@@ -328,32 +338,81 @@ class DocumentSearch:
         self.metadata = metadata or [{}] * len(documents)
         
         if documents:
-            self.document_matrix = self.vectorizer.fit_transform(documents)
+            try:
+                # Preprocess documents to ensure they have meaningful content
+                processed_docs = []
+                for doc in documents:
+                    # Clean and ensure minimum length
+                    cleaned_doc = re.sub(r'[^\w\s]', ' ', doc.lower())
+                    words = [word for word in cleaned_doc.split() if len(word) > 2]
+                    if len(words) >= 5:  # Minimum 5 meaningful words
+                        processed_docs.append(' '.join(words))
+                
+                if processed_docs:
+                    self.document_matrix = self.vectorizer.fit_transform(processed_docs)
+                else:
+                    self.document_matrix = None
+                    
+            except Exception as e:
+                print(f"Error creating document matrix: {e}")
+                self.document_matrix = None
     
     def search(self, query: str, top_k: int = 5) -> List[Dict]:
         """Search for similar documents using cosine similarity."""
         if not self.documents or self.document_matrix is None:
-            return []
+            return self._fallback_search(query, top_k)
         
-        # Vectorize query
-        query_vector = self.vectorizer.transform([query])
-        
-        # Calculate similarities
-        similarities = cosine_similarity(query_vector, self.document_matrix).flatten()
-        
-        # Get top results
-        top_indices = np.argsort(similarities)[::-1][:top_k]
-        
+        try:
+            # Vectorize query
+            query_vector = self.vectorizer.transform([query])
+            
+            # Calculate similarities
+            similarities = cosine_similarity(query_vector, self.document_matrix).flatten()
+            
+            # Get top results
+            top_indices = np.argsort(similarities)[::-1][:top_k]
+            
+            results = []
+            for idx in top_indices:
+                if similarities[idx] > 0.1:  # Minimum similarity threshold
+                    results.append({
+                        "document": self.documents[idx],
+                        "similarity": similarities[idx],
+                        "metadata": self.metadata[idx] if idx < len(self.metadata) else {}
+                    })
+            
+            return results
+            
+        except Exception as e:
+            print(f"Error in vector search: {e}")
+            return self._fallback_search(query, top_k)
+    
+    def _fallback_search(self, query: str, top_k: int = 5) -> List[Dict]:
+        """Fallback search using simple text matching."""
+        query_lower = query.lower()
         results = []
-        for idx in top_indices:
-            if similarities[idx] > 0.1:  # Minimum similarity threshold
+        
+        for i, doc in enumerate(self.documents):
+            doc_lower = doc.lower()
+            
+            # Simple word matching
+            query_words = set(query_lower.split())
+            doc_words = set(doc_lower.split())
+            
+            # Calculate simple similarity based on word overlap
+            common_words = query_words.intersection(doc_words)
+            if common_words:
+                similarity = len(common_words) / len(query_words)
+                
                 results.append({
-                    "document": self.documents[idx],
-                    "similarity": similarities[idx],
-                    "metadata": self.metadata[idx] if idx < len(self.metadata) else {}
+                    "document": doc[:500] + "..." if len(doc) > 500 else doc,
+                    "similarity": similarity,
+                    "metadata": self.metadata[i] if i < len(self.metadata) else {}
                 })
         
-        return results
+        # Sort by similarity and return top results
+        results.sort(key=lambda x: x['similarity'], reverse=True)
+        return results[:top_k]
 
 class IndustryBenchmarking:
     """Compare carbon performance with industry benchmarks using similarity analysis."""

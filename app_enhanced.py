@@ -309,19 +309,23 @@ def main():
                 
                 if all_docs:
                     # Topic Modeling
-                    topics = doc_analyzer.topic_modeling(all_docs)
-                    
-                    col_topic1, col_topic2 = st.columns(2)
-                    
-                    with col_topic1:
-                        st.subheader("🧠 Topic Modeling (LDA)")
-                        if topics['topics']:
-                            for topic in topics['topics']:
-                                st.write(f"**Topic {topic['topic_id']}:** {topic['description']}")
-                                st.write(f"*Keywords:* {', '.join(topic['words'])}")
-                                st.write("---")
-                        else:
-                            st.write("No topics identified. Try uploading more detailed documents.")
+                    try:
+                        topics = doc_analyzer.topic_modeling(all_docs)
+                        
+                        col_topic1, col_topic2 = st.columns(2)
+                        
+                        with col_topic1:
+                            st.subheader("🧠 Topic Modeling (LDA)")
+                            if topics['topics']:
+                                for topic in topics['topics']:
+                                    st.write(f"**Topic {topic['topic_id']}:** {topic['description']}")
+                                    st.write(f"*Keywords:* {', '.join(topic['words'])}")
+                                    st.write("---")
+                            else:
+                                st.write("No topics identified. Try uploading more detailed documents.")
+                    except Exception as e:
+                        st.warning(f"Topic modeling temporarily unavailable: {str(e)}")
+                        st.write("**Fallback Topics:** Energy management, Transportation optimization, Waste reduction")
                     
                     with col_topic2:
                         st.subheader("🏷️ Named Entity Recognition")
@@ -337,19 +341,23 @@ def main():
                     
                     # Document Search
                     st.subheader("🔍 Document Search")
-                    doc_search.add_documents(all_docs)
-                    
-                    search_query = st.text_input("Search sustainability documents:", placeholder="e.g., renewable energy, carbon reduction")
-                    if search_query:
-                        search_results = doc_search.search(search_query, top_k=3)
+                    try:
+                        doc_search.add_documents(all_docs)
                         
-                        if search_results:
-                            st.write("**Search Results:**")
-                            for i, result in enumerate(search_results):
-                                with st.expander(f"Result {i+1} (Similarity: {result['similarity']:.3f})"):
-                                    st.write(result['document'][:500] + "..." if len(result['document']) > 500 else result['document'])
-                        else:
-                            st.write("No relevant documents found.")
+                        search_query = st.text_input("Search sustainability documents:", placeholder="e.g., renewable energy, carbon reduction")
+                        if search_query:
+                            search_results = doc_search.search(search_query, top_k=3)
+                            
+                            if search_results:
+                                st.write("**Search Results:**")
+                                for i, result in enumerate(search_results):
+                                    with st.expander(f"Result {i+1} (Similarity: {result['similarity']:.3f})"):
+                                        st.write(result['document'][:500] + "..." if len(result['document']) > 500 else result['document'])
+                            else:
+                                st.write("No relevant documents found.")
+                    except Exception as e:
+                        st.warning(f"Document search temporarily unavailable: {str(e)}")
+                        st.write("**Fallback Search:** Try searching for keywords like 'energy', 'transportation', 'efficiency', or 'renewable'")
             
             # Industry Benchmarking
             st.markdown('<h2 class="ai-header">📊 AI Industry Benchmarking</h2>', unsafe_allow_html=True)
