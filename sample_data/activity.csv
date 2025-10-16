@@ -1,0 +1,10 @@
+month,site,source,amount,unit
+2025-10,Plant A,electricity,12000,kWh
+2025-10,Plant A,diesel,800,liter
+2025-10,Network,freight_road,10000,tonne_km
+2025-09,Plant A,electricity,11500,kWh
+2025-09,Plant A,diesel,750,liter
+2025-09,Network,freight_road,9500,tonne_km
+2025-08,Plant A,electricity,13000,kWh
+2025-08,Plant A,diesel,900,liter
+2025-08,Network,freight_road,11000,tonne_km
